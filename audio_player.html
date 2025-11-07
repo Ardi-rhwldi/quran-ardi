@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Al Qur'an Digital - Audio Player</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f7f7f7;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-content {
+        flex: 1;
+      }
+      /* Custom scrollbar for aesthetic */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #a855f7; /* Violet 500 */
+        border-radius: 4px;
+      }
+      .player-shadow {
+        box-shadow: 0 20px 25px -5px rgba(168, 85, 247, 0.2),
+          0 10px 10px -5px rgba(168, 85, 247, 0.04);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-container"></div>
+
+    <main class="main-content flex items-center justify-center p-4">
+      <div class="w-full max-w-lg">
+        <!-- Hero Section (Purple/Violet Background) -->
+        <section class="bg-violet-600 text-white p-12 rounded-t-xl shadow-lg">
+          <div class="text-center">
+            <h1 class="text-3xl md:text-4xl font-extrabold mb-2 tracking-tight">
+              Audio Player Al-Qur'an
+            </h1>
+            <p class="text-lg md:text-xl font-light">
+              Mendengarkan Murottal Surah
+            </p>
+          </div>
+        </section>
+
+        <!-- Player Card -->
+        <div
+          class="bg-white p-8 rounded-b-xl player-shadow border-t-4 border-violet-500"
+        >
+          <h2 class="text-2xl font-bold text-gray-800 mb-2" id="current-surah">
+            Surah Al-Fatihah
+          </h2>
+          <p class="text-violet-500 font-medium mb-6" id="current-qari">
+            Qari: Syaikh Mishary Rashid Alafasy
+          </p>
+
+          <!-- Audio Element (Mocking Playback) -->
+          <audio id="audio-player" class="w-full mb-6 rounded-lg" controls>
+            <!-- Placeholder source - In a real app, this would be dynamic -->
+            <source
+              src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+              type="audio/mp3"
+            />
+            Your browser does not support the audio element.
+          </audio>
+
+          <!-- Controls and Details -->
+          <div class="space-y-4">
+            <div class="flex justify-between items-center text-gray-600">
+              <p class="text-sm">Ayat Saat Ini:</p>
+              <p class="font-semibold text-violet-600">Ayat 1 dari 7</p>
+            </div>
+
+            <!-- Dropdowns for Selection -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label
+                  for="surah-select"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Pilih Surah</label
+                >
+                <select
+                  id="surah-select"
+                  class="w-full p-2 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 transition duration-150"
+                >
+                  <option value="1">1. Al-Fatihah</option>
+                  <option value="2">2. Al-Baqarah (Mock)</option>
+                </select>
+              </div>
+              <div>
+                <label
+                  for="qari-select"
+                  class="block text-sm font-medium text-gray-700 mb-1"
+                  >Pilih Qari</label
+                >
+                <select
+                  id="qari-select"
+                  class="w-full p-2 border border-gray-300 rounded-lg focus:ring-violet-500 focus:border-violet-500 transition duration-150"
+                >
+                  <option value="mishary">Mishary Rashid Alafasy</option>
+                  <option value="abdulbasit">Abdul Basit (Mock)</option>
+                </select>
+              </div>
+            </div>
+
+            <button
+              id="play-button"
+              class="w-full bg-violet-500 hover:bg-violet-700 text-white font-bold py-3 rounded-lg transition duration-300 shadow-md hover:shadow-lg mt-4"
+            >
+              Putar Audio
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module">
+      // Global variable setup
+      const appId =
+        typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+      const firebaseConfig =
+        typeof __firebase_config !== "undefined"
+          ? JSON.parse(__firebase_config)
+          : {};
+
+      // --- Reusable UI Functions (Adapted for Purple/Violet Theme) ---
+      function renderHeader(currentPage) {
+        const navItems = [
+          {
+            name: "Beranda",
+            file: "index.html",
+            theme: "text-white hover:text-violet-200",
+          },
+          {
+            name: "Blog",
+            file: "blog.html",
+            theme: "text-white hover:text-violet-200",
+          },
+          {
+            name: "Doa",
+            file: "doa.html",
+            theme: "text-white hover:text-violet-200",
+          },
+          {
+            name: "Audio Player",
+            file: "audio_player.html",
+            theme: "text-white bg-violet-500",
+          },
+        ];
+
+        const navLinks = navItems
+          .map(
+            (item) => `
+            <a href="${
+              item.file
+            }" class="px-3 py-2 rounded-lg font-medium transition duration-200 ${
+              item.file === currentPage
+                ? item.theme
+                : "text-white hover:bg-violet-500"
+            }">
+                ${item.name}
+            </a>
+        `
+          )
+          .join("");
+
+        return `
+            <header class="bg-violet-700 shadow-md">
+                <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                    <a href="index.html" class="text-3xl font-extrabold text-white tracking-wider">
+                        Qur'an <span class="text-violet-300">Digital</span>
+                    </a>
+                    <nav class="hidden md:flex space-x-2">
+                        ${navLinks}
+                    </nav>
+                    <button id="menu-button" class="md:hidden text-white focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+                <!-- Mobile Menu (Hidden by default) -->
+                <div id="mobile-menu" class="md:hidden hidden bg-violet-600 py-2">
+                    <nav class="flex flex-col space-y-1 px-4">
+                        ${navItems
+                          .map(
+                            (item) => `
+                            <a href="${item.file}" class="block px-3 py-2 rounded-md text-base font-medium transition duration-200 text-white hover:bg-violet-500">
+                                ${item.name}
+                            </a>
+                        `
+                          )
+                          .join("")}
+                    </nav>
+                </div>
+            </header>
+        `;
+      }
+
+      function renderFooter() {
+        return `
+            <footer class="bg-violet-800 text-white p-6 mt-8">
+                <div class="container mx-auto px-4 text-center text-sm">
+                    <p>&copy; 2024 Al Qur'an Digital App. Data API dari equran.id.</p>
+                    <p class="mt-1">Dibuat dengan Tailwind CSS & Vanilla JavaScript.</p>
+                </div>
+            </footer>
+        `;
+      }
+
+      // --- Main Rendering Logic ---
+      document.addEventListener("DOMContentLoaded", () => {
+        const currentPath = window.location.pathname.split("/").pop();
+
+        // Render Header and Footer
+        document.getElementById("header-container").innerHTML =
+          renderHeader(currentPath);
+        document.getElementById("footer-container").innerHTML = renderFooter();
+
+        // Mobile Menu Toggle
+        const menuButton = document.getElementById("menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+        if (menuButton) {
+          menuButton.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+          });
+        }
+
+        // Audio Player Logic (Simple Mock)
+        const audioPlayer = document.getElementById("audio-player");
+        const playButton = document.getElementById("play-button");
+
+        if (playButton && audioPlayer) {
+          let isPlaying = false;
+
+          playButton.addEventListener("click", () => {
+            if (isPlaying) {
+              audioPlayer.pause();
+              playButton.textContent = "Putar Audio";
+              isPlaying = false;
+            } else {
+              audioPlayer.play().catch((error) => {
+                console.error("Error playing audio:", error);
+                // In a real app, use a proper modal for error messages
+              });
+              playButton.textContent = "Jeda Audio";
+              isPlaying = true;
+            }
+          });
+
+          audioPlayer.addEventListener("pause", () => {
+            playButton.textContent = "Putar Audio";
+            isPlaying = false;
+          });
+
+          audioPlayer.addEventListener("play", () => {
+            playButton.textContent = "Jeda Audio";
+            isPlaying = true;
+          });
+
+          // Mock functionality to update details on selection change
+          const surahSelect = document.getElementById("surah-select");
+          const currentSurah = document.getElementById("current-surah");
+
+          surahSelect.addEventListener("change", (e) => {
+            const selectedText = e.target.options[e.target.selectedIndex].text;
+            currentSurah.textContent = selectedText.split(". ")[1];
+          });
+        }
+      });
+    </script>
+  </body>
+</html>

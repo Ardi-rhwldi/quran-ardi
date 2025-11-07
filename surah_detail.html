@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detail Surah - Al-Qur'an Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #0d1117; /* Warna latar belakang gelap */
+        color: #e5e7eb;
+      }
+      .arabic-text {
+        /* Font untuk teks Arab, menggunakan font bawaan yang mendukung atau yang spesifik jika ada */
+        font-family: "Amiri", "Traditional Arabic", serif;
+        font-size: 2.25rem; /* Ukuran teks Arab yang besar */
+        line-height: 1.8;
+      }
+      .accent-color {
+        color: #34d399; /* Hijau pirus untuk aksen */
+      }
+      .bg-accent {
+        background-color: #34d399;
+      }
+      .border-accent {
+        border-color: #34d399;
+      }
+      /* Style baru untuk nomor ayat di teks Arab */
+      .arabic-verse-number {
+        font-size: 1.5rem; /* Sedikit lebih kecil dari teks Arab utama */
+        color: #f59e0b; /* Kuning emas/amber agar menonjol */
+        margin-right: 0.5rem;
+        display: inline-block;
+        vertical-align: middle;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="min-h-screen">
+      <div
+        id="surah-detail-container"
+        class="container mx-auto p-4 md:p-8 max-w-4xl"
+      >
+        <header
+          id="surah-header"
+          class="bg-gray-800 p-6 mb-8 rounded-xl shadow-2xl border-t-4 border-accent transition duration-300 transform hover:scale-[1.01]"
+        >
+          <button
+            onclick="goBack()"
+            class="flex items-center text-sm font-medium text-gray-400 hover:text-accent mb-4 transition duration-200"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-5 w-5 mr-1"
+              viewBox="0 0 20 20"
+              fill="currentColor"
+            >
+              <path
+                fill-rule="evenodd"
+                d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            Kembali ke Daftar Surah
+          </button>
+          <div class="text-center">
+            <h1
+              id="surah-name"
+              class="text-4xl font-extrabold text-white mb-2"
+            ></h1>
+            <h2
+              id="surah-arabic-name"
+              class="arabic-text text-5xl accent-color mb-4"
+              dir="rtl"
+            ></h2>
+
+            <div
+              class="flex justify-center items-center space-x-4 text-gray-400 text-sm font-light"
+            >
+              <span
+                id="surah-translation"
+                class="text-lg text-gray-300 font-semibold"
+              ></span>
+              <span class="text-xl">|</span>
+              <span id="surah-revelation"></span>
+              <span class="text-xl">|</span>
+              <span id="surah-verses"></span>
+            </div>
+          </div>
+        </header>
+
+        <div
+          id="basmalah-container"
+          class="text-center mb-10 p-4 bg-gray-800 rounded-lg shadow-xl"
+          style="display: none"
+        >
+          <p class="arabic-text text-3xl text-yellow-500" dir="rtl">
+            بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+          </p>
+          <p class="text-sm text-gray-400 mt-1">
+            Dengan nama Allah Yang Maha Pengasih, Maha Penyayang.
+          </p>
+        </div>
+
+        <div id="verses-list" class="space-y-6">
+          <div class="text-center text-gray-500 p-10">Memuat ayat-ayat...</div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Konfigurasi Mock Data (Data Tiruan untuk demonstrasi)
+      // Saya ganti dengan data Surah Yunus (seperti di screenshot Anda)
+      const MOCK_SURAH_DATA = {
+        number: 10, // Surah Yunus
+        name: "Yunus",
+        englishName: "Jonah",
+        arabicName: "يونس",
+        revelationType: "Meccan",
+        numberOfVerses: 109,
+        translation: "Nabi Yunus",
+        // Mensimulasikan data API, di mana terjemahan dan teks Arab berada di objek verses
+        verses: [
+          {
+            number: 1,
+            text: "الٓر تِلْكَ آيَاتُ الْكِتَابِ الْحَكِيمِ",
+            translation:
+              "Alif Lām Rā. Itulah ayat-ayat Kitab (Al-Qur'an) yang penuh hikmah.",
+          },
+          {
+            number: 2,
+            text: "أَكَانَ لِلنَّاسِ عَجَبًا أَنْ أَوْحَيْنَا إِلَىٰ رَجُلٍ مِّنْهُمْ أَنْ أَنذِرِ النَّاسَ وَبَشِّرِ الَّذِينَ آمَنُوا أَنَّ لَهُمْ قَدَمَ صِدْقٍ عِندَ رَبِّهِمْ ۗ قَالَ الْكَافِرُونَ إِنَّ هَٰذَا لَسَاحِرٌ مُّبِينٌ",
+            translation:
+              "Pantaskah menjadi suatu keheranan bagi manusia bahwa Kami mewahyukan kepada seorang laki-laki di antara mereka (yaitu), 'Berilah peringatan kepada manusia dan berilah kabar gembira kepada orang-orang yang beriman bahwa mereka mempunyai kedudukan yang tinggi di sisi Tuhan mereka.' Orang-orang kafir berkata, 'Sesungguhnya ini benar-benar penyihir yang nyata.'",
+          },
+          {
+            number: 3,
+            text: "إِنَّ رَبَّكُمُ اللَّهُ الَّذِي خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ فِي سِتَّةِ أَيَّامٍ ثُمَّ اسْتَوَىٰ عَلَى الْعَرْشِ يُدَبِّرُ الْأَمْرَ ۖ مَا مِن شَفِيعٍ إِلَّا مِن بَعْدِ إِذْنِهِ ۚ ذَٰلِكُمُ اللَّهُ رَبُّكُمْ فَاعْبُدُوهُ ۚ أَفَلَا تَذَكَّرُونَ",
+            translation:
+              "Sesungguhnya Tuhan kamu Dialah Allah yang menciptakan langit dan bumi dalam enam masa, kemudian Dia bersemayam di atas ‘Arsy untuk mengatur segala urusan. Tidak ada seorang pun yang akan memberi syafaat kecuali setelah ada izin-Nya. Itulah Allah, Tuhanmu, maka sembahlah Dia. Apakah kamu tidak mengambil pelajaran?",
+          },
+        ],
+      };
+
+      // Fungsi untuk membuat elemen HTML untuk setiap ayat
+      function createVerseElement(verse) {
+        const verseEl = document.createElement("div");
+        verseEl.className =
+          "bg-gray-800 p-5 rounded-xl shadow-lg hover:bg-gray-700/50 transition duration-200";
+
+        // Nomor Ayat dan Aksi
+        const header = document.createElement("div");
+        header.className =
+          "flex justify-between items-center mb-4 pb-2 border-b border-gray-700";
+
+        // Nomor Ayat (Di bagian Header, tetap dipertahankan)
+        const numberSpan = document.createElement("span");
+        numberSpan.className =
+          "bg-accent text-gray-900 font-bold w-8 h-8 flex items-center justify-center rounded-full text-sm shadow-md";
+        numberSpan.textContent = verse.number;
+        header.appendChild(numberSpan);
+
+        // Aksi (Contoh: Putar Audio, Bagikan)
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "flex space-x-3";
+        // ... (tombol audio dan share tetap sama)
+        const audioBtn = document.createElement("button");
+        audioBtn.className =
+          "text-gray-400 hover:text-yellow-500 transition duration-150";
+        audioBtn.title = "Putar Audio";
+        audioBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+            </svg>
+        `;
+        actionsDiv.appendChild(audioBtn);
+
+        const shareBtn = document.createElement("button");
+        shareBtn.className =
+          "text-gray-400 hover:text-blue-500 transition duration-150";
+        shareBtn.title = "Bagikan";
+        shareBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M15 8a3 3 0 10-2.977-2.705l-4.213 1.405A3.001 3.001 0 1011 14a3.001 3.001 0 00-2.06-2.835l-4.213 1.405a3 3 0 10-.43 1.353l6.598-2.199c.148-.047.3-.067.452-.067s.304.02.452.067l6.598 2.199a3 3 0 10.43-1.353z" />
+            </svg>
+        `;
+        actionsDiv.appendChild(shareBtn);
+
+        header.appendChild(actionsDiv);
+        verseEl.appendChild(header);
+
+        // Teks Arab
+        const arabicP = document.createElement("p");
+        arabicP.className = "arabic-text text-right text-white mb-4";
+
+        // *** IMPLEMENTASI PENOMORAN AYAT DI Teks Arab ***
+
+        const arabicNumberSpan = document.createElement("span");
+        // Menggunakan kelas CSS baru 'arabic-verse-number'
+        arabicNumberSpan.className = "arabic-verse-number";
+        // Menggunakan tanda kurung khas Arab
+        arabicNumberSpan.textContent = ` ﴿${verse.number}﴾`;
+
+        // Menggabungkan teks Arab dan nomor ayat. Karena dir="rtl", nomor yang diletakkan setelah teks akan muncul di sebelah kiri.
+        arabicP.innerHTML = `${verse.text} ${arabicNumberSpan.outerHTML}`;
+
+        arabicP.dir = "rtl";
+
+        // *** END IMPLEMENTASI ***
+
+        verseEl.appendChild(arabicP);
+
+        // Terjemahan
+        const translationP = document.createElement("p");
+        translationP.className =
+          "text-base text-gray-400 border-l-4 border-accent pl-3";
+        translationP.textContent = `${verse.translation}`;
+        verseEl.appendChild(translationP);
+
+        return verseEl;
+      }
+
+      // Fungsi untuk menampilkan detail surah
+      function renderSurahDetail(surahData) {
+        // 1. Update Header
+        document.getElementById("surah-name").textContent = surahData.name;
+        document.getElementById("surah-arabic-name").textContent =
+          surahData.arabicName;
+        document.getElementById(
+          "surah-translation"
+        ).textContent = `Terjemahan: ${surahData.translation}`;
+        document.getElementById(
+          "surah-revelation"
+        ).textContent = `Diturunkan di: ${
+          surahData.revelationType === "Meccan" ? "Mekkah" : "Madinah"
+        }`;
+        document.getElementById(
+          "surah-verses"
+        ).textContent = `${surahData.numberOfVerses} Ayat`;
+
+        // 2. Tampilkan Basmalah (jika bukan Surah Al-Fatihah (1) dan At-Taubah (9))
+        const basmalahContainer = document.getElementById("basmalah-container");
+        // Dalam format Qur'an API umumnya, Basmalah hanya ditampilkan terpisah jika bukan Surah 1 dan 9
+        if (surahData.number !== 1 && surahData.number !== 9) {
+          basmalahContainer.style.display = "block";
+        } else {
+          basmalahContainer.style.display = "none";
+        }
+
+        // 3. Render Ayat-ayat
+        const versesList = document.getElementById("verses-list");
+        versesList.innerHTML = ""; // Kosongkan placeholder
+
+        // Render semua ayat dari data API
+        surahData.verses.forEach((verse) => {
+          const verseElement = createVerseElement(verse);
+          versesList.appendChild(verseElement);
+        });
+      }
+
+      // Fungsi navigasi kembali (simulasi)
+      function goBack() {
+        console.log("Simulasi navigasi kembali.");
+        alertBox(
+          "Kembali",
+          "Anda telah kembali ke halaman daftar surah (simulasi).",
+          "info"
+        );
+      }
+
+      // Implementasi kotak pesan kustom (pengganti alert())
+      function alertBox(title, message, type = "info") {
+        const existingBox = document.getElementById("custom-alert-box");
+        if (existingBox) existingBox.remove();
+
+        const box = document.createElement("div");
+        box.id = "custom-alert-box";
+        box.className =
+          "fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4";
+
+        let bgColor = "";
+        let icon = "";
+        if (type === "error") {
+          bgColor = "bg-red-600";
+          icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        } else {
+          bgColor = "bg-accent";
+          icon = `<svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        }
+
+        box.innerHTML = `
+            <div class="bg-gray-900 rounded-lg shadow-2xl p-6 w-full max-w-sm transform transition-all duration-300 scale-100">
+                <div class="flex items-center mb-3">
+                    <div class="${bgColor} p-2 rounded-full text-white">
+                        ${icon}
+                    </div>
+                    <h3 class="text-xl font-bold ml-3 text-white">${title}</h3>
+                </div>
+                <p class="text-gray-300 mb-6">${message}</p>
+                <div class="flex justify-end">
+                    <button id="close-alert" class="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition duration-150">Tutup</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(box);
+
+        document.getElementById("close-alert").onclick = () => {
+          box.remove();
+        };
+      }
+
+      // Jalankan fungsi saat dokumen dimuat
+      window.onload = () => {
+        // Simulasi data API untuk Surah Yunus (seperti di screenshot Anda)
+        renderSurahDetail(MOCK_SURAH_DATA);
+
+        // Jika Anda ingin mencoba Surah Al-Fatihah:
+        // const MOCK_ALFATIHAH = { number: 1, name: "Al-Fatihah", englishName: "The Opener", arabicName: "الفاتحة", revelationType: "Meccan", numberOfVerses: 7, translation: "Pembukaan", verses: [{ number: 1, text: "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", translation: "Dengan menyebut nama Allah Yang Maha Pengasih lagi Maha Penyayang." }, { number: 2, text: "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", translation: "Segala puji bagi Allah, Tuhan seluruh alam," }, { number: 3, text: "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", translation: "Yang Maha Pengasih, Maha Penyayang," }, { number: 4, text: "مَٰلِكِ يَوْمِ ٱلدِّينِ", translation: "Pemilik hari pembalasan." }, { number: 5, text: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ", translation: "Hanya kepada Engkaulah kami menyembah dan hanya kepada Engkaulah kami mohon pertolongan." }, { number: 6, text: "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ", translation: "Tunjukkanlah kami jalan yang lurus," }, { number: 7, text: "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ", translation: "(yaitu) jalan orang-orang yang telah Engkau beri nikmat kepadanya; bukan (jalan) mereka yang dimurkai, dan bukan (pulajalan) mereka yang sesat." }, ], };
+        // renderSurahDetail(MOCK_ALFATIHAH);
+      };
+    </script>
+  </body>
+</html>

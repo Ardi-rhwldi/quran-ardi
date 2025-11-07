@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Al Qur'an Digital - Doa Pilihan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f7f7f7;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .main-content {
+        flex: 1;
+      }
+      /* Custom scrollbar for aesthetic */
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #fbbf24; /* Amber 400 */
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="header-container"></div>
+
+    <main class="main-content">
+      <!-- Hero Section (Yellow/Amber Background) -->
+      <section class="bg-amber-500 text-gray-900 py-16 md:py-24 shadow-lg">
+        <div class="container mx-auto px-4 text-center">
+          <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+            Kumpulan Doa Pilihan
+          </h1>
+          <p class="text-xl md:text-2xl font-medium">
+            Doa-doa harian lengkap dengan terjemahan dan artinya.
+          </p>
+        </div>
+      </section>
+
+      <!-- Doa List -->
+      <section class="container mx-auto px-4 py-12 md:py-20">
+        <h2
+          class="text-3xl md:text-4xl font-bold text-gray-800 mb-8 text-center"
+        >
+          Doa Harian
+        </h2>
+
+        <div id="doa-list" class="space-y-6 max-w-3xl mx-auto">
+          <!-- Doa Cards will be inserted here by JavaScript -->
+        </div>
+      </section>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module">
+      // Global variable setup
+      const appId =
+        typeof __app_id !== "undefined" ? __app_id : "default-app-id";
+      const firebaseConfig =
+        typeof __firebase_config !== "undefined"
+          ? JSON.parse(__firebase_config)
+          : {};
+
+      // --- Data Mocking ---
+      const MOCK_DOA_LIST = [
+        {
+          id: 1,
+          title: "Doa Sebelum Tidur",
+          arab: "بِسْمِكَ اللَّهُمَّ أَحْيَا وَبِاسْمِكَ أَمُوتُ",
+          arti: "Dengan nama-Mu, ya Allah, aku hidup dan dengan nama-Mu aku mati.",
+          sumber: "HR. Bukhari dan Muslim",
+        },
+        {
+          id: 2,
+          title: "Doa Setelah Bangun Tidur",
+          arab: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+          arti: "Segala puji bagi Allah yang menghidupkan kami setelah mematikan kami, dan kepada-Nyalah kami kembali.",
+          sumber: "HR. Bukhari",
+        },
+        {
+          id: 3,
+          title: "Doa Makan",
+          arab: "اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا وَقِنَا عَذَابَ النَّارِ",
+          arti: "Ya Allah, berkahilah kami dalam rezeki yang telah Engkau berikan kepada kami dan jauhkanlah kami dari siksa api neraka.",
+          sumber: "HR. Ibnu Sunni",
+        },
+      ];
+
+      // --- Reusable UI Functions (Adapted for Yellow/Amber Theme) ---
+      function renderHeader(currentPage) {
+        const navItems = [
+          {
+            name: "Beranda",
+            file: "index.html",
+            theme: "text-gray-800 hover:text-amber-800",
+          },
+          {
+            name: "Blog",
+            file: "blog.html",
+            theme: "text-gray-800 hover:text-amber-800",
+          },
+          {
+            name: "Doa",
+            file: "doa.html",
+            theme: "text-gray-900 bg-amber-400",
+          },
+          {
+            name: "Audio Player",
+            file: "audio_player.html",
+            theme: "text-gray-800 hover:text-amber-800",
+          },
+        ];
+
+        const navLinks = navItems
+          .map(
+            (item) => `
+            <a href="${
+              item.file
+            }" class="px-3 py-2 rounded-lg font-medium transition duration-200 ${
+              item.file === currentPage
+                ? item.theme
+                : "text-gray-800 hover:bg-amber-400"
+            }">
+                ${item.name}
+            </a>
+        `
+          )
+          .join("");
+
+        return `
+            <header class="bg-white shadow-md border-t-4 border-amber-500">
+                <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+                    <a href="index.html" class="text-3xl font-extrabold text-gray-800 tracking-wider">
+                        Qur'an <span class="text-amber-500">Digital</span>
+                    </a>
+                    <nav class="hidden md:flex space-x-2">
+                        ${navLinks}
+                    </nav>
+                    <button id="menu-button" class="md:hidden text-gray-800 focus:outline-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+                <!-- Mobile Menu (Hidden by default) -->
+                <div id="mobile-menu" class="md:hidden hidden bg-amber-100 py-2">
+                    <nav class="flex flex-col space-y-1 px-4">
+                        ${navItems
+                          .map(
+                            (item) => `
+                            <a href="${item.file}" class="block px-3 py-2 rounded-md text-base font-medium transition duration-200 text-gray-800 hover:bg-amber-200">
+                                ${item.name}
+                            </a>
+                        `
+                          )
+                          .join("")}
+                    </nav>
+                </div>
+            </header>
+        `;
+      }
+
+      function renderFooter() {
+        return `
+            <footer class="bg-gray-800 text-white p-6 mt-8">
+                <div class="container mx-auto px-4 text-center text-sm">
+                    <p>&copy; 2024 Al Qur'an Digital App. Data API dari equran.id.</p>
+                    <p class="mt-1">Dibuat dengan Tailwind CSS & Vanilla JavaScript.</p>
+                </div>
+            </footer>
+        `;
+      }
+
+      /**
+       * Fungsi untuk membuat kartu Doa
+       * @param {object} doa - Objek data Doa
+       * @returns {string} - HTML string untuk kartu Doa
+       */
+      function createDoaCard(doa) {
+        return `
+            <div class="p-6 bg-white rounded-xl shadow-lg border-t-4 border-amber-500 hover:shadow-xl transition duration-300">
+                <h3 class="text-2xl font-bold text-amber-600 mb-3">${doa.title}</h3>
+                
+                <!-- Teks Arab -->
+                <p dir="rtl" class="text-3xl text-right text-gray-900 font-arabic mb-4 p-3 bg-amber-50 rounded-lg" style="font-family: 'Scheherazade New', serif; line-height: 2.5;">
+                    ${doa.arab}
+                </p>
+                
+                <!-- Terjemahan -->
+                <p class="text-base text-gray-700 italic mt-4">
+                    <span class="font-semibold text-gray-900">Artinya:</span> ${doa.arti}
+                </p>
+                <p class="text-xs text-gray-500 mt-2">
+                    <span class="font-semibold">Sumber:</span> ${doa.sumber}
+                </p>
+            </div>
+        `;
+      }
+
+      // --- Main Rendering Logic ---
+      document.addEventListener("DOMContentLoaded", () => {
+        const currentPath = window.location.pathname.split("/").pop();
+
+        // Render Header and Footer
+        document.getElementById("header-container").innerHTML =
+          renderHeader(currentPath);
+        document.getElementById("footer-container").innerHTML = renderFooter();
+
+        // Mobile Menu Toggle
+        const menuButton = document.getElementById("menu-button");
+        const mobileMenu = document.getElementById("mobile-menu");
+        if (menuButton) {
+          menuButton.addEventListener("click", () => {
+            mobileMenu.classList.toggle("hidden");
+          });
+        }
+
+        // Render Doa List
+        const doaListContainer = document.getElementById("doa-list");
+        if (doaListContainer) {
+          MOCK_DOA_LIST.forEach((doa) => {
+            doaListContainer.innerHTML += createDoaCard(doa);
+          });
+        }
+      });
+    </script>
+
+    <!-- Add a temporary Arabic font link for better display -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </body>
+</html>
